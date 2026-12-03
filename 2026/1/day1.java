@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -21,8 +22,19 @@ public class day1 {
         }
 
         // Step 1: Load the input file
-        Path filePath = Path.of(args[0]);
-        List<String> list = Files.readAllLines(filePath);
+        List<String> list;
+
+        try {
+            Path filePath = Path.of(args[0]);
+            list = Files.readAllLines(filePath);
+        } catch (InvalidPathException e) {
+            System.err.println("Invalid Path: " + e.getMessage());
+            return;
+        } catch (IOException e) {
+            System.err.println("Could not read \"" + args[0] + "\": " + e.getMessage());
+            return;
+        }
+        
 
         // Step 2: Organize the data, key: input number, value: # of occurances.
         HashMap<Integer, Integer> map = new HashMap<>();
@@ -31,7 +43,7 @@ public class day1 {
             map.put(i, map.getOrDefault(i, 0) + 1);
         }
 
-        // Step 3: Sort the map by the number of occurances. (get the top 3 most occurances)
+        // Step 3: Sort the map by the number of occurances. (desc order)
         List<Map.Entry<Integer, Integer>> sorted = new ArrayList<>(map.entrySet());
         sorted.sort( (first, second) -> {
             // sorting in descending order (see: top 3 LARGEST occurances)
